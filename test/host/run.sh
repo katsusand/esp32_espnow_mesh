@@ -120,6 +120,15 @@ WIFI_CONNECTION="${PROJECT_ROOT}/components/services/wifi_connection"
 
 run_case "radio manager failure reasons" "${BUILD_DIR}/test_radio_manager_failure"
 
+# espnow_mesh: the real protocol source, one unit at a time and as meshes of up
+# to 50 units in simulated air with losses and collisions
+ESPNOW_MESH="${PROJECT_ROOT}/components/services/espnow_mesh"
+"${CC}" "${CFLAGS[@]}" -O2 -I"${ESPNOW_MESH}" -I"${ESPNOW_MESH}/include" \
+    "${ESPNOW_MESH}/espnow_mesh_core.c" "${SCRIPT_DIR}/test_espnow_mesh_core.c" \
+    -o "${BUILD_DIR}/test_espnow_mesh_core"
+
+run_case "ESP-NOW mesh protocol" "${BUILD_DIR}/test_espnow_mesh_core"
+
 # Japanese UI: the display text rules and font tables every UI test links.
 # A screen's layout test adds its view sources and include path to these.
 CYD_DISPLAY="${PROJECT_ROOT}/components/platform/cyd_display"
@@ -223,6 +232,14 @@ CLOCK_SETTINGS="${PROJECT_ROOT}/components/apps/cyd_clock_settings_app"
     -o "${BUILD_DIR}/test_launcher_clock_view"
 
 run_case "Launcher and clock screens" "${BUILD_DIR}/test_launcher_clock_view"
+
+# Mesh: every notice, list states, not running
+MESH_APP="${PROJECT_ROOT}/components/apps/cyd_mesh_app"
+"${CC}" "${CFLAGS[@]}" -std=gnu11 "${UI_TEST_INCLUDES[@]}" -I"${MESH_APP}/include" \
+    "${UI_TEST_SRCS[@]}" "${MESH_APP}/cyd_mesh_view.c" "${SCRIPT_DIR}/test_mesh_view.c" \
+    -o "${BUILD_DIR}/test_mesh_view"
+
+run_case "Mesh screen" "${BUILD_DIR}/test_mesh_view"
 
 if [[ "${status}" -eq 0 ]]; then
     echo "all host tests passed"

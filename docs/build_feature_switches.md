@@ -70,7 +70,18 @@ English supplement: Every place that reads `APP_WIFI_STA` must lower-case it bef
 
 `APP_WIFI_STA=0` の時、clock composition は Wi-Fi startup 群を起動しません。アプリ側の API 呼び出しは維持できますが、Wi-Fi 接続、NTP 同期、Wi-Fi setup は動作しません。
 
-English supplement: `APP_WIFI_STA=0` is currently exclusive with STA Wi-Fi. Future ESPNOW support should use a separate build feature switch and avoid assuming that ESPNOW and STA can share the same driver lifecycle.
+## ESP-NOW Mesh
+
+[ESP-NOW Mesh](espnow_mesh.md) は `APP_ESPNOW_MESH` で切り替えます。このプロジェクトの既定は有効です。
+
+| `APP_ESPNOW_MESH` | `APP_WIFI_STA` | 結果 |
+|---|---|---|
+| 指定なし / `1` | 指定なし / `0` | メッシュ (Wi-Fi は無効) |
+| `0` | 指定なし / `1` | Wi-Fi 付きの時計 |
+| `0` | `0` | 無線なし |
+| 指定なし / `1` | `1` | 構成時にエラーで止まる |
+
+English supplement: both features would own the Wi-Fi driver and the channel, so they are exclusive at configure time. The top-level CMakeLists.txt writes the defaults back to the environment, where component CMakeLists.txt files read them. `espnow_mesh` needs no stub: nothing outside the composition and `cyd_mesh_app` uses it, and MINIMAL_BUILD drops both when the composition does not require them.
 
 ## Kconfig Role
 

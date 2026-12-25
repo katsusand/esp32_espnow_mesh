@@ -1,4 +1,20 @@
-# ESP32 CYD Clock
+# ESP32 CYD ESP-NOW Mesh
+
+拠点の中の CYD どうしを ESP-NOW でつなぐメッシュネットワークのファームウェアです。仕組み、設定、確認の手順は [docs/espnow_mesh.md](docs/espnow_mesh.md) にあります。
+
+最初に必要なこと:
+
+1. `git submodule update --init` で LovyanGFX を取得する
+2. `./scripts/idf-menuconfig.sh` の `ESP-NOW Mesh` で passphrase を設定する (全端末で同じ値)
+3. `./scripts/idf-flash-monitor.sh PORT` で全端末に書き込む
+
+[esp32_project](https://github.com/katsusand/esp32_project) の派生で、既定ではメッシュを有効、Wi-Fi を無効にしてビルドします。`APP_ESPNOW_MESH=0` で、元の Wi-Fi 付きの時計になります。元の更新の取り込みは `scripts/ui_fonts/merge_upstream.sh` で行います (`git remote add upstream https://github.com/katsusand/esp32_project.git` が必要)。
+
+以下は、土台になっている時計プロジェクトの説明です。
+
+English supplement: a derived project of esp32_project. The mesh replaces Wi-Fi STA in the default build; the two never run together. Everything below describes the base.
+
+## Base Project: ESP32 CYD Clock
 
 ESP32-2432S028R 系の CYD (Cheap Yellow Display) 向け ESP-IDF プロジェクトです。
 

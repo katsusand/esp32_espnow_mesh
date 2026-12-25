@@ -29,6 +29,15 @@
 #include "wifi_rssi_history.h"
 #endif
 
+#ifndef APP_ESPNOW_MESH_ENABLED
+#define APP_ESPNOW_MESH_ENABLED 0
+#endif
+
+#if APP_ESPNOW_MESH_ENABLED
+#include "cyd_mesh_app.h"
+#include "espnow_mesh.h"
+#endif
+
 #define TAG "cyd_clock_composition"
 
 /*
@@ -103,6 +112,9 @@ static void cyd_clock_composition_register_apps(void)
        app_scheduler_init(), which the alarms need. */
     cyd_clock_composition_start_optional("register clock app failed",
                                          cyd_clock_app_register());
+#if APP_ESPNOW_MESH_ENABLED
+    cyd_clock_composition_start_optional("register mesh app failed", cyd_mesh_app_register());
+#endif
 }
 
 esp_err_t cyd_clock_composition_start(void)
@@ -142,6 +154,12 @@ esp_err_t cyd_clock_composition_start(void)
      * the Initialize NVS screen meant to recover from exactly that.
      */
     cyd_clock_composition_start_optional("scheduler init failed", app_scheduler_init());
+
+#if APP_ESPNOW_MESH_ENABLED
+    /* Excludes Wi-Fi STA at configure time, so nothing else drives the radio.
+       On failure the mesh screen says why. */
+    cyd_clock_composition_start_optional("mesh start failed", espnow_mesh_start());
+#endif
 
 #if APP_WIFI_STA_ENABLED && CONFIG_ESP32_WIFI_STA_AUTO_START
     cyd_clock_composition_start_optional("status indicator start failed", status_indicator_start());

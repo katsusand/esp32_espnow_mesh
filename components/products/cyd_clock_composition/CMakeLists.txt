@@ -26,6 +26,12 @@ if(NOT "${APP_WIFI_STA_ENV}" MATCHES "^(0|false|off|no)$")
         wifi_rssi_history)
 endif()
 
+# The top-level CMakeLists.txt always sets it, to 1 when nobody chose.
+string(TOLOWER "$ENV{APP_ESPNOW_MESH}" APP_ESPNOW_MESH_ENV)
+if(NOT "${APP_ESPNOW_MESH_ENV}" MATCHES "^(0|false|off|no)$")
+    list(APPEND CYD_CLOCK_COMPOSITION_REQUIRES cyd_mesh_app espnow_mesh)
+endif()
+
 idf_component_register(SRCS "cyd_clock_composition.c"
                     INCLUDE_DIRS "include"
                     REQUIRES ${CYD_CLOCK_COMPOSITION_REQUIRES})

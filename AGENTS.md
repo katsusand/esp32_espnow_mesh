@@ -2,6 +2,11 @@
 
 This file is for AI assistants; it is kept terse on purpose. Human docs: README.md, docs/.
 
+## Project
+- Derived from `esp32_project` (remote `upstream`; add it if missing). Never push there. Fix shared code upstream first; keep edits to shared files here minimal. Merge with `scripts/ui_fonts/merge_upstream.sh`.
+- Own code: `components/services/espnow_mesh`, `components/apps/cyd_mesh_app`. Design, limits and the planned UART uplink: docs/espnow_mesh.md.
+- `espnow_mesh_core.c` stays SDK-free; change protocol behaviour only with `test_espnow_mesh_core.c`. A frame format change bumps `VERSION`.
+
 ## Source
 - Design intent lives in `main/` and `components/` (then `docs/`, `README.md`). `build*/` is generated: read it only for build/link issues, never edit it.
 - Third-party code: `third_party/` (LovyanGFX is a git submodule; don't edit, bump the submodule instead).
@@ -11,7 +16,7 @@ This file is for AI assistants; it is kept terse on purpose. Human docs: README.
 - `idf.py` is not on PATH. Prefer the wrappers, which load the pinned IDF and default `DEV=1`: `./scripts/idf-build.sh`, `./scripts/idf-menuconfig.sh`, `./scripts/idf-flash-monitor.sh PORT`, or `./scripts/idf-env.sh <idf.py args>`.
 - Direct use: `source ~/.espressif/tools/activate_idf_v5.5.6.sh || true` (the script can exit non-zero after setting up; never chain it with `&&` under `set -e`), then `python "$IDF_PATH/tools/idf.py" ...`.
 - Use `DEV=1` for normal builds. `DEV` is read at CMake configure time; to change it, `idf.py reconfigure` with the new value (a `DEV=` on `ninja` alone has no effect).
-- Wi-Fi off build: `APP_WIFI_STA=0` at configure time (see docs/build_feature_switches.md).
+- Default build: mesh on, Wi-Fi off. `APP_ESPNOW_MESH=0` at configure time gives the Wi-Fi clock. They exclude each other (see docs/build_feature_switches.md).
 - If an existing `build/` was configured by another IDF/Python and idf.py refuses it, build into a separate dir (`-B <dir> -D SDKCONFIG=<dir>/sdkconfig`). If `fullclean` refuses to delete `build/`, ask the user to delete it; never delete it yourself.
 - `PermissionError: [Errno 1]` from psutil in idf_component_manager means the sandbox blocked process listing, not a source error: rerun with permissions.
 

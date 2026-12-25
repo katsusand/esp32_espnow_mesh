@@ -1,0 +1,49 @@
+menu "ESP-NOW Mesh"
+
+    config ESPNOW_MESH_PASSPHRASE
+        string "Network passphrase (16 characters or more)"
+        default ""
+        help
+            同じ拠点の全ノードで同じ値にします。暗号化と認証の鍵はここから作ります。
+            空、または 16 文字未満のときメッシュは起動しません。
+            推測されにくい長い文字列にし、sdkconfig.defaults には書かないでください。
+            English: a local secret, like the Wi-Fi password. Never commit it.
+
+    config ESPNOW_MESH_SITE_ID
+        int "Site number"
+        range 0 65535
+        default 1
+        help
+            拠点の番号です。passphrase が同じでも、番号が違えば別の網になり、
+            電波が届いても互いに通信しません。
+            English: part of the key derivation, so sites never mix.
+
+    config ESPNOW_MESH_CHANNEL
+        int "Wi-Fi channel"
+        range 1 13
+        default 1
+        help
+            全ノードで同じ値にします。拠点の Wi-Fi AP から離れたチャネルを選びます。
+
+    config ESPNOW_MESH_MAX_HOPS
+        int "Maximum hops"
+        range 1 15
+        default 8
+
+    config ESPNOW_MESH_HELLO_INTERVAL_SECONDS
+        int "Hello interval (seconds)"
+        range 10 600
+        default 60
+        help
+            生存通知の間隔です。この 3.5 倍の時間聞こえないノードを応答なしとします。
+            全ノードで同じ値にします。短くすると台数の 2 乗に近い割合で電波が混みます。
+
+    config ESPNOW_MESH_TASK_STACK_SIZE
+        int "Mesh task stack size"
+        default 4096
+
+    config ESPNOW_MESH_TASK_PRIORITY
+        int "Mesh task priority"
+        default 8
+
+endmenu
