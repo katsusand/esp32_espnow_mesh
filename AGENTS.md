@@ -4,7 +4,8 @@ This file is for AI assistants; it is kept terse on purpose. Human docs: README.
 
 ## Project
 - Derived from `esp32_project` (remote `upstream`; add it if missing). Never push there. Fix shared code upstream first; keep edits to shared files here minimal. Merge with `scripts/ui_fonts/merge_upstream.sh`.
-- Own code: `components/services/espnow_mesh`, `components/apps/cyd_mesh_app`. Design, limits and the planned UART uplink: docs/espnow_mesh.md.
+- Own code: `components/services/espnow_mesh`, `components/services/uplink`, `components/apps/cyd_mesh_app`. Design and limits: docs/espnow_mesh.md, docs/uplink.md.
+- `uplink_esp_at.c` stays SDK-free; change it only with `test_uplink_esp_at.c`.
 - `espnow_mesh_core.c` stays SDK-free; change protocol behaviour only with `test_espnow_mesh_core.c`. A frame format change bumps `VERSION`.
 
 ## Source

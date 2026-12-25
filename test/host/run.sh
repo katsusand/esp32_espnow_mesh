@@ -129,6 +129,14 @@ ESPNOW_MESH="${PROJECT_ROOT}/components/services/espnow_mesh"
 
 run_case "ESP-NOW mesh protocol" "${BUILD_DIR}/test_espnow_mesh_core"
 
+# uplink: the real ESP-AT dialogue against a scripted modem
+UPLINK="${PROJECT_ROOT}/components/services/uplink"
+"${CC}" "${CFLAGS[@]}" -I"${UPLINK}" -I"${UPLINK}/include" \
+    "${UPLINK}/uplink_esp_at.c" "${SCRIPT_DIR}/test_uplink_esp_at.c" \
+    -o "${BUILD_DIR}/test_uplink_esp_at"
+
+run_case "Uplink modem dialogue" "${BUILD_DIR}/test_uplink_esp_at"
+
 # Japanese UI: the display text rules and font tables every UI test links.
 # A screen's layout test adds its view sources and include path to these.
 CYD_DISPLAY="${PROJECT_ROOT}/components/platform/cyd_display"

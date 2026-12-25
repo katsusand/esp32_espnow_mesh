@@ -45,6 +45,14 @@ int main(void)
             }
         }
     }
+    m.notice = CYD_MESH_NOTICE_NONE;
+    m.uplink_rssi = -99;
+    for (int uplink = CYD_MESH_UPLINK_NOT_CONFIGURED; uplink <= CYD_MESH_UPLINK_CONNECTED; ++uplink) {
+        m.uplink = (cyd_mesh_uplink_t)uplink;
+        snprintf(name, sizeof(name), "modem state %d", uplink);
+        cyd_mesh_view_build(&s_screen, &m);
+        ui_test_check_screen(name, &s_screen);
+    }
     ui_test_check(find_action(CYD_MESH_ACTION_NODE_BASE + 3) != NULL && find_action(CYD_MESH_ACTION_PREV)->enabled &&
                       find_action(CYD_MESH_ACTION_NEXT)->enabled,
                   "every row can be tapped and a middle page goes both ways");

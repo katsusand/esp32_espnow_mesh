@@ -39,6 +39,18 @@ typedef enum {
     CYD_MESH_NOTICE_RECEIVED,
 } cyd_mesh_notice_t;
 
+/* The gateway's Wi-Fi modem, shown while there is no notice. */
+typedef enum {
+    CYD_MESH_UPLINK_NONE = 0,
+    CYD_MESH_UPLINK_NOT_CONFIGURED,
+    CYD_MESH_UPLINK_NO_MODEM,
+    CYD_MESH_UPLINK_CONNECTING,
+    CYD_MESH_UPLINK_WRONG_PASSWORD,
+    CYD_MESH_UPLINK_AP_NOT_FOUND,
+    CYD_MESH_UPLINK_FAILED,
+    CYD_MESH_UPLINK_CONNECTED,
+} cyd_mesh_uplink_t;
+
 typedef struct {
     char name[8]; /* last three bytes of the MAC address, "A1B2C3" */
     bool gateway;
@@ -64,6 +76,8 @@ typedef struct {
     size_t page_count;
     cyd_mesh_notice_t notice;
     char notice_node[8];
+    cyd_mesh_uplink_t uplink;
+    int8_t uplink_rssi; /* 0: unknown */
 } cyd_mesh_view_model_t;
 
 void cyd_mesh_view_build(cyd_display_screen_t *screen, const cyd_mesh_view_model_t *model);

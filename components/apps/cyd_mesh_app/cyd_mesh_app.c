@@ -11,6 +11,7 @@
 #include "cyd_mesh_view.h"
 #include "cyd_ui.h"
 #include "espnow_mesh.h"
+#include "uplink.h"
 
 #define TAG "cyd_mesh_app"
 #define INPUT_POLL_MS 50
@@ -88,6 +89,20 @@ static void on_test_result(const espnow_mesh_result_t *result, void *ctx)
 
 /* ---- shell task ---- */
 
+static cyd_mesh_uplink_t view_uplink(uplink_state_t state)
+{
+    switch (state) {
+    case UPLINK_STATE_NOT_CONFIGURED: return CYD_MESH_UPLINK_NOT_CONFIGURED;
+    case UPLINK_STATE_NO_MODEM: return CYD_MESH_UPLINK_NO_MODEM;
+    case UPLINK_STATE_CONNECTING: return CYD_MESH_UPLINK_CONNECTING;
+    case UPLINK_STATE_WRONG_PASSWORD: return CYD_MESH_UPLINK_WRONG_PASSWORD;
+    case UPLINK_STATE_AP_NOT_FOUND: return CYD_MESH_UPLINK_AP_NOT_FOUND;
+    case UPLINK_STATE_JOIN_FAILED: return CYD_MESH_UPLINK_FAILED;
+    case UPLINK_STATE_CONNECTED: return CYD_MESH_UPLINK_CONNECTED;
+    default: return CYD_MESH_UPLINK_NONE;
+    }
+}
+
 static esp_err_t show(void)
 {
     espnow_mesh_status_t status;
@@ -130,6 +145,11 @@ static esp_err_t show(void)
         row->hops = node->hops;
         row->age_s = node->age_ms / 1000U;
     }
+
+    uplink_status_t uplink;
+    uplink_get_status(&uplink);
+    model.uplink = view_uplink(uplink.state);
+    model.uplink_rssi = uplink.rssi;
 
     s_refresh_at_ms = now_ms() + REFRESH_MS;
     cyd_mesh_view_build(cyd_ui_screen_borrow(&s_screen_owner), &model);

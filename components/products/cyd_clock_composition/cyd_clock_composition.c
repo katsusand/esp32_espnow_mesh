@@ -36,6 +36,8 @@
 #if APP_ESPNOW_MESH_ENABLED
 #include "cyd_mesh_app.h"
 #include "espnow_mesh.h"
+#include "time_sync.h"
+#include "uplink.h"
 #endif
 
 #define TAG "cyd_clock_composition"
@@ -48,6 +50,16 @@
 #define CYD_CLOCK_COMPOSITION_HOME_APP() app_launcher_get_app()
 #else
 #define CYD_CLOCK_COMPOSITION_HOME_APP() cyd_clock_app_get_app()
+#endif
+
+#if APP_ESPNOW_MESH_ENABLED
+/* The modem hangs on the gateway; on every other unit its pins stay free. */
+static bool cyd_clock_composition_uplink_wanted(void)
+{
+    espnow_mesh_status_t status;
+    espnow_mesh_get_status(&status);
+    return status.gateway;
+}
 #endif
 
 static bool cyd_clock_composition_home_return_allowed(void *ctx)
@@ -159,6 +171,9 @@ esp_err_t cyd_clock_composition_start(void)
     /* Excludes Wi-Fi STA at configure time, so nothing else drives the radio.
        On failure the mesh screen says why. */
     cyd_clock_composition_start_optional("mesh start failed", espnow_mesh_start());
+    /* In this build only the time zone: the uplink sets the clock. */
+    cyd_clock_composition_start_optional("time zone failed", time_sync_start());
+    cyd_clock_composition_start_optional("uplink start failed", uplink_start(cyd_clock_composition_uplink_wanted));
 #endif
 
 #if APP_WIFI_STA_ENABLED && CONFIG_ESP32_WIFI_STA_AUTO_START

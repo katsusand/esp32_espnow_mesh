@@ -72,6 +72,6 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
-# The clock has no time source in the mesh build, so boot into the app list.
+# Only a gateway with a modem has a time source, so boot into the app list.
 #
 CONFIG_CYD_CLOCK_COMPOSITION_HOME_LAUNCHER=y

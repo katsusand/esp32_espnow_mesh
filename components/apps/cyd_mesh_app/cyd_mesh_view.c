@@ -16,6 +16,35 @@
 #define VIEW_CONTROL_ROW 26
 #define VIEW_CONTROL_ROWS 4
 
+/* False when this unit has no modem to speak of. */
+static bool view_uplink(const cyd_mesh_view_model_t *m, char *text, size_t size, uint16_t *color)
+{
+    const char *fixed = NULL;
+    *color = CYD_UI_THEME_DANGER_SOFT;
+    switch (m->uplink) {
+    case CYD_MESH_UPLINK_NOT_CONFIGURED: fixed = "Wi-Fi が未設定です"; break;
+    case CYD_MESH_UPLINK_NO_MODEM: fixed = "モデムが見つかりません"; break;
+    case CYD_MESH_UPLINK_WRONG_PASSWORD: fixed = "Wi-Fi: パスワードが違います"; break;
+    case CYD_MESH_UPLINK_AP_NOT_FOUND: fixed = "Wi-Fi: 見つかりません"; break;
+    case CYD_MESH_UPLINK_FAILED: fixed = "Wi-Fi: 接続に失敗しました"; break;
+    case CYD_MESH_UPLINK_CONNECTING:
+        fixed = "Wi-Fi に接続中…";
+        *color = CYD_UI_THEME_INFO;
+        break;
+    case CYD_MESH_UPLINK_CONNECTED:
+        *color = CYD_UI_THEME_SUCCESS_SOFT;
+        if (m->uplink_rssi != 0) {
+            snprintf(text, size, "Wi-Fi 接続中 %ddBm", (int)m->uplink_rssi);
+            return true;
+        }
+        fixed = "Wi-Fi 接続中";
+        break;
+    default: return false;
+    }
+    snprintf(text, size, "%s", fixed);
+    return true;
+}
+
 static void view_notice(cyd_display_screen_t *screen, const cyd_mesh_view_model_t *m)
 {
     char text[CYD_DISPLAY_TEXT_MAX_LEN + 1];
@@ -59,9 +88,11 @@ static void view_notice(cyd_display_screen_t *screen, const cyd_mesh_view_model_
         format = m->total > 0 ? "端末を押すとテスト送信" : "";
         break;
     }
-    /* At most one %s, and only in the formats above. Keep each within
-       CYD_DISPLAY_TEXT_MAX_LEN bytes, 13 Japanese characters: the rest is cut. */
-    snprintf(text, sizeof(text), format, m->notice_node);
+    if (m->notice != CYD_MESH_NOTICE_NONE || !view_uplink(m, text, sizeof(text), &color)) {
+        /* At most one %s, and only in the formats above. Keep each within
+           CYD_DISPLAY_TEXT_MAX_LEN bytes, 13 Japanese characters: the rest is cut. */
+        snprintf(text, sizeof(text), format, m->notice_node);
+    }
     cyd_ui_add_label(screen, text, 1, 7, 38, 3, CYD_DISPLAY_ALIGN_LEFT, CYD_DISPLAY_FONT_BODY_BOLD, color);
 }
 

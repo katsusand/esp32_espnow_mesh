@@ -1,0 +1,36 @@
+menu "Uplink (external Wi-Fi modem)"
+
+    config UPLINK_UART_TX_GPIO
+        int "UART TX GPIO (to the modem's RX)"
+        range 0 33
+        default 22
+        help
+            ESP32-C3 の ESP-AT では、モデム側の GPIO6 につなぎます。
+
+    config UPLINK_UART_RX_GPIO
+        int "UART RX GPIO (from the modem's TX)"
+        range 0 39
+        default 27
+        help
+            ESP32-C3 の ESP-AT では、モデム側の GPIO7 につなぎます。
+
+    config UPLINK_UART_BAUD
+        int "UART baud rate"
+        default 115200
+
+    config UPLINK_WIFI_SSID
+        string "Wi-Fi SSID the modem joins"
+        default ""
+
+    config UPLINK_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            モデムが使う Wi-Fi のパスワードです。sdkconfig.defaults には書かないでください。
+            English: a local secret. Never commit it.
+
+    config UPLINK_NTP_SERVER
+        string "NTP server"
+        default "ntp.nict.jp"
+
+endmenu

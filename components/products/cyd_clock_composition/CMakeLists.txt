@@ -29,7 +29,7 @@ endif()
 # The top-level CMakeLists.txt always sets it, to 1 when nobody chose.
 string(TOLOWER "$ENV{APP_ESPNOW_MESH}" APP_ESPNOW_MESH_ENV)
 if(NOT "${APP_ESPNOW_MESH_ENV}" MATCHES "^(0|false|off|no)$")
-    list(APPEND CYD_CLOCK_COMPOSITION_REQUIRES cyd_mesh_app espnow_mesh)
+    list(APPEND CYD_CLOCK_COMPOSITION_REQUIRES cyd_mesh_app espnow_mesh time_sync uplink)
 endif()
 
 idf_component_register(SRCS "cyd_clock_composition.c"
