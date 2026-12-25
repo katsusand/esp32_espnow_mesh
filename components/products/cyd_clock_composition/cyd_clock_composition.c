@@ -36,6 +36,7 @@
 #if APP_ESPNOW_MESH_ENABLED
 #include "cyd_mesh_app.h"
 #include "espnow_mesh.h"
+#include "mesh_time.h"
 #include "time_sync.h"
 #include "uplink.h"
 #endif
@@ -59,6 +60,11 @@ static bool cyd_clock_composition_uplink_wanted(void)
     espnow_mesh_status_t status;
     espnow_mesh_get_status(&status);
     return status.gateway;
+}
+
+static void cyd_clock_composition_on_ntp(int64_t unix_us, uint32_t tolerance_ms)
+{
+    (void)mesh_time_report(MESH_TIME_QUALITY_REFERENCE, unix_us, tolerance_ms);
 }
 #endif
 
@@ -171,9 +177,16 @@ esp_err_t cyd_clock_composition_start(void)
     /* Excludes Wi-Fi STA at configure time, so nothing else drives the radio.
        On failure the mesh screen says why. */
     cyd_clock_composition_start_optional("mesh start failed", espnow_mesh_start());
-    /* In this build only the time zone: the uplink sets the clock. */
+    /* In this build only the time zone: mesh_time sets the clock, from any source. */
     cyd_clock_composition_start_optional("time zone failed", time_sync_start());
-    cyd_clock_composition_start_optional("uplink start failed", uplink_start(cyd_clock_composition_uplink_wanted));
+    esp_err_t mesh_time_err = mesh_time_start();
+    cyd_clock_composition_start_optional("mesh time start failed", mesh_time_err);
+    if (mesh_time_err != ESP_OK) {
+        /* Nothing will ever answer the error log's clock question; do not make it wait. */
+        error_log_store_notify_time_decided(ERROR_LOG_TIME_UNAVAILABLE);
+    }
+    cyd_clock_composition_start_optional("uplink start failed",
+                                         uplink_start(cyd_clock_composition_uplink_wanted, cyd_clock_composition_on_ntp));
 #endif
 
 #if APP_WIFI_STA_ENABLED && CONFIG_ESP32_WIFI_STA_AUTO_START
@@ -187,7 +200,7 @@ esp_err_t cyd_clock_composition_start(void)
         error_log_store_notify_time_decided(ERROR_LOG_TIME_UNAVAILABLE);
     }
     cyd_clock_composition_start_optional("wifi rssi history start failed", wifi_rssi_history_start());
-#else
+#elif !APP_ESPNOW_MESH_ENABLED
     /* No Wi-Fi, so no time sync: the error log must not wait for a clock answer. */
     error_log_store_notify_time_decided(ERROR_LOG_TIME_UNAVAILABLE);
 #endif

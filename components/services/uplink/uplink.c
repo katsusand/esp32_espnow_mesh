@@ -1,4 +1,3 @@
-#include <sys/time.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
@@ -18,10 +17,12 @@
 #define UPLINK_TASK_PRIORITY 4 /* below the mesh */
 #define UPLINK_READ_WAIT_MS 50
 #define UPLINK_WANTED_POLL_MS 1000
+#define UPLINK_TIME_TOLERANCE_MS 600 /* half a second, and the UART */
 
 static portMUX_TYPE s_status_lock = portMUX_INITIALIZER_UNLOCKED;
 static uplink_status_t s_status;
 static bool (*s_wanted)(void);
+static void (*s_on_time)(int64_t unix_us, uint32_t tolerance_ms);
 static bool s_started;
 static uplink_at_t s_at; /* uplink task only */
 
@@ -30,13 +31,12 @@ static uint64_t now_ms(void)
     return (uint64_t)(esp_timer_get_time() / 1000);
 }
 
-static void publish(uplink_state_t state, int8_t rssi, bool time_synced)
+static void publish(uplink_state_t state, int8_t rssi)
 {
     portENTER_CRITICAL(&s_status_lock);
     bool changed = s_status.state != state;
     s_status.state = state;
     s_status.rssi = rssi;
-    s_status.time_synced = s_status.time_synced || time_synced;
     portEXIT_CRITICAL(&s_status_lock);
     if (changed) {
         ESP_LOGI(TAG, "state %d", (int)state);
@@ -107,13 +107,11 @@ static void run_modem(void)
         }
 
         int64_t unix_time = 0;
-        bool synced = uplink_at_take_time(&s_at, &unix_time);
-        if (synced) {
-            const struct timeval tv = { .tv_sec = (time_t)unix_time };
-            settimeofday(&tv, NULL);
-            ESP_LOGI(TAG, "clock set from the modem");
+        if (uplink_at_take_time(&s_at, &unix_time)) {
+            /* The modem cuts off the fraction: the middle of the second is the best guess. */
+            s_on_time(unix_time * 1000000 + 500000, UPLINK_TIME_TOLERANCE_MS);
         }
-        publish(s_at.state, s_at.rssi, synced);
+        publish(s_at.state, s_at.rssi);
     }
 }
 
@@ -129,17 +127,18 @@ static void uplink_task(void *arg)
             } else {
                 ESP_LOGE(TAG, "UART: %s", esp_err_to_name(err));
             }
-            publish(UPLINK_STATE_OFF, 0, false);
+            publish(UPLINK_STATE_OFF, 0);
         }
         vTaskDelay(pdMS_TO_TICKS(UPLINK_WANTED_POLL_MS));
     }
 }
 
-esp_err_t uplink_start(bool (*wanted)(void))
+esp_err_t uplink_start(bool (*wanted)(void), void (*on_time)(int64_t unix_us, uint32_t tolerance_ms))
 {
-    ESP_RETURN_ON_FALSE(wanted != NULL, ESP_ERR_INVALID_ARG, TAG, "no callback");
+    ESP_RETURN_ON_FALSE(wanted != NULL && on_time != NULL, ESP_ERR_INVALID_ARG, TAG, "no callback");
     ESP_RETURN_ON_FALSE(!s_started, ESP_ERR_INVALID_STATE, TAG, "already started");
     s_wanted = wanted;
+    s_on_time = on_time;
     ESP_RETURN_ON_FALSE(xTaskCreate(uplink_task, "uplink", UPLINK_TASK_STACK, NULL, UPLINK_TASK_PRIORITY, NULL) ==
                             pdPASS,
                         ESP_ERR_NO_MEM, TAG, "task create failed");

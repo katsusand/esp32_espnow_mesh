@@ -137,6 +137,15 @@ UPLINK="${PROJECT_ROOT}/components/services/uplink"
 
 run_case "Uplink modem dialogue" "${BUILD_DIR}/test_uplink_esp_at"
 
+# mesh_time: source selection and the message
+MESH_TIME="${PROJECT_ROOT}/components/services/mesh_time"
+"${CC}" "${CFLAGS[@]}" -I"${MESH_TIME}" -I"${MESH_TIME}/include" \
+    -I"${PROJECT_ROOT}/components/services/espnow_mesh/include" \
+    "${MESH_TIME}/mesh_time_core.c" "${SCRIPT_DIR}/test_mesh_time_core.c" \
+    -o "${BUILD_DIR}/test_mesh_time_core"
+
+run_case "Mesh time" "${BUILD_DIR}/test_mesh_time_core"
+
 # Japanese UI: the display text rules and font tables every UI test links.
 # A screen's layout test adds its view sources and include path to these.
 CYD_DISPLAY="${PROJECT_ROOT}/components/platform/cyd_display"

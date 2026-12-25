@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "freertos/FreeRTOS.h"
 #include "sdkconfig.h"
 #include "time_sync.h"
 
@@ -16,6 +17,9 @@
 
 static uint16_t s_time_sync_interval_minutes = CONFIG_TIME_SYNC_INTERVAL_MINUTES;
 static char s_time_sync_timezone[TIME_SYNC_TIMEZONE_MAX_LEN + 1] = CONFIG_TIME_SYNC_TIMEZONE;
+
+static portMUX_TYPE s_success_lock = portMUX_INITIALIZER_UNLOCKED;
+static time_t s_success_at; /* 0: never */
 
 static void time_sync_apply_timezone(void)
 {
@@ -98,14 +102,26 @@ bool time_sync_is_busy(void)
 
 bool time_sync_get_last_success_at(time_t *sync_time)
 {
-    (void)sync_time;
-    return false;
+    portENTER_CRITICAL(&s_success_lock);
+    time_t at = s_success_at;
+    portEXIT_CRITICAL(&s_success_lock);
+    if (sync_time != NULL && at != 0) {
+        *sync_time = at;
+    }
+    return at != 0;
+}
+
+void time_sync_note_success(time_t at)
+{
+    portENTER_CRITICAL(&s_success_lock);
+    s_success_at = at;
+    portEXIT_CRITICAL(&s_success_lock);
 }
 
 bool time_sync_get_last_attempt_status(esp_err_t *status)
 {
     if (status != NULL) {
-        *status = ESP_ERR_NOT_SUPPORTED;
+        *status = time_sync_get_last_success_at(NULL) ? ESP_OK : ESP_ERR_NOT_SUPPORTED;
     }
     return true;
 }

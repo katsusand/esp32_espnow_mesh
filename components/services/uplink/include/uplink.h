@@ -32,15 +32,15 @@ typedef enum {
 typedef struct {
     uplink_state_t state;
     int8_t rssi;       /* valid when connected and not 0 */
-    bool time_synced;  /* the system clock was set from NTP since boot */
 } uplink_status_t;
 
 /*
  * Starts the uplink task. `wanted` is asked about once a second, on that task,
  * whether this unit should use a modem now; while it says no, the UART pins
- * are left alone.
+ * are left alone. `on_time` gets the NTP time on the same task about once an
+ * hour, right to within +-`tolerance_ms`; the uplink does not set the clock.
  */
-esp_err_t uplink_start(bool (*wanted)(void));
+esp_err_t uplink_start(bool (*wanted)(void), void (*on_time)(int64_t unix_us, uint32_t tolerance_ms));
 void uplink_get_status(uplink_status_t *status);
 
 #ifdef __cplusplus

@@ -11,13 +11,12 @@
 できること:
 
 - モデムの検出、Wi-Fi への接続、切断や再起動からの復帰
-- NTP の時刻をモデムから受け取り、親機のシステム時刻に設定する (1 時間ごと)
+- NTP の時刻をモデムから受け取り、1 時間ごとに [Mesh Time](mesh_time.md) へ渡す。全台の時計が合う
 - 「メッシュ」画面に状態を表示する
 
 まだ無いもの:
 
 - サーバーとのデータのやり取り (HTTP、MQTT など)
-- 子機への時刻配布
 
 English supplement: only the unit whose role is gateway opens the UART. All units run the same firmware, and the pins stay untouched on the others.
 
@@ -81,7 +80,7 @@ esptool --chip esp32c3 --port PORT write-flash --flash-mode dio --flash-freq 40m
 
 - `uplink.h`: 利用側の API。モデムの種類や AT コマンドは出てこない
 - `uplink_esp_at.c`: ESP-AT とのやり取り。SDK に依存せず、`test/host/test_uplink_esp_at.c` で確かめる
-- `uplink.c`: UART、task、システム時刻
+- `uplink.c`: UART、task
 
 ESP-AT で足りなくなったら、`uplink_esp_at.c` を別の実装に替えます。目安は、必要な通信が AT では安定しないとき、2 線式の RS485 が要るとき、モデム側で溜めてから送りたいときです。
 
@@ -97,7 +96,7 @@ English contract:
 
 1. モデム無しで親機にすると「モデムが見つかりません」と出て、メッシュは普段どおり動く
 2. モデムをつなぐと「Wi-Fi に接続中…」、続いて「Wi-Fi 接続中 -○○dBm」になる
-3. 接続から 10 秒ほどで、親機の時計が合う
+3. 接続から 10 秒ほどで、親機の時計が合う (1 秒以内)。1〜2 分で子機の時計も合う
 4. パスワードを間違えると「パスワードが違います」と出る
 5. AP の電源を切って入れ直すと、最長 5 分ほどで自動でつながる
 6. モデムの電源だけを入れ直しても、自動でつながる

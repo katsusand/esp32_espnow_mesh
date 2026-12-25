@@ -93,7 +93,7 @@ English contract and limits:
 
 - 帯域は狭い。数十バイトの状態や指令に使い、画像やログの転送には使わない
 - 全端末が常時給電で、常に受信している前提
-- 時計が合うのは、[Uplink](uplink.md) で NTP につながる親機だけ。子機への時刻配布は今後の課題
+- 時計は [Mesh Time](mesh_time.md) で全台に配る。どれか 1 台に時刻源が要る
 - 端末は MAC アドレスの下 3 バイトで表示する。名前は付けられない
 
 ## External Uplink

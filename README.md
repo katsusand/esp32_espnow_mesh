@@ -1,6 +1,6 @@
 # ESP32 CYD ESP-NOW Mesh
 
-拠点の中の CYD どうしを ESP-NOW でつなぐメッシュネットワークのファームウェアです。仕組み、設定、確認の手順は [docs/espnow_mesh.md](docs/espnow_mesh.md) にあります。親機を外付けの Wi-Fi モデムでインターネットへつなぐ方法は [docs/uplink.md](docs/uplink.md) にあります。
+拠点の中の CYD どうしを ESP-NOW でつなぐメッシュネットワークのファームウェアです。仕組み、設定、確認の手順は [docs/espnow_mesh.md](docs/espnow_mesh.md) にあります。親機を外付けの Wi-Fi モデムでインターネットへつなぐ方法は [docs/uplink.md](docs/uplink.md)、全台の時計を合わせる仕組みは [docs/mesh_time.md](docs/mesh_time.md) にあります。
 
 最初に必要なこと:
 

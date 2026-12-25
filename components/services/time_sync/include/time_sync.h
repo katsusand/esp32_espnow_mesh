@@ -31,6 +31,11 @@ time_sync_state_t time_sync_get_state(void);
 bool time_sync_is_busy(void);
 bool time_sync_get_last_success_at(time_t *sync_time);
 bool time_sync_get_last_attempt_status(esp_err_t *status);
+/*
+ * Only in the build without Wi-Fi STA, where another component sets the clock:
+ * records it, so the clock and the settings show it like an NTP success.
+ */
+void time_sync_note_success(time_t at);
 
 #ifdef __cplusplus
 }

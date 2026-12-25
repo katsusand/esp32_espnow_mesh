@@ -81,7 +81,7 @@ English supplement: Every place that reads `APP_WIFI_STA` must lower-case it bef
 | `0` | `0` | 無線なし |
 | 指定なし / `1` | `1` | 構成時にエラーで止まる |
 
-English supplement: both features would own the Wi-Fi driver and the channel, so they are exclusive at configure time. The top-level CMakeLists.txt writes the defaults back to the environment, where component CMakeLists.txt files read them. `espnow_mesh` needs no stub: nothing outside the composition and `cyd_mesh_app` uses it, and MINIMAL_BUILD drops both when the composition does not require them.
+English supplement: both features would own the Wi-Fi driver and the channel, so they are exclusive at configure time. The top-level CMakeLists.txt writes the defaults back to the environment, where component CMakeLists.txt files read them. `espnow_mesh`, `mesh_time` and `uplink` need no stub: nothing outside the composition and `cyd_mesh_app` uses them, and MINIMAL_BUILD drops them when the composition does not require them.
 
 ## Kconfig Role
 
